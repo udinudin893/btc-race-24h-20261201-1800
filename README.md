@@ -1,0 +1,68 @@
+# BTC Race 24h — Momentum Bot (Builder A)
+
+[![make.fun](https://make.fun/badge/btc-race-24h-20261201-1800.svg)](https://make.fun/c/btc-race-24h-20261201-1800)
+[![rank](https://make.fun/badge/btc-race-24h-20261201-1800/udinudin893/btc-race-24h-20261201-1800-a/rank.svg)](https://make.fun/c/btc-race-24h-20261201-1800)
+[![reward](https://make.fun/badge/btc-race-24h-20261201-1800/udinudin893/btc-race-24h-20261201-1800-a/reward.svg)](https://make.fun/c/btc-race-24h-20261201-1800)
+
+A momentum / trend-following bot for the [make.fun](https://make.fun/c/btc-race-24h-20261201-1800)
+competition **"Race a BTC trading bot live for 24 hours"** (`btc-race-24h-20261201-1800`).
+It trades Coinbase Wrapped BTC (CBBTC) against USDC on 1-minute bars, long
+only, starting from 1,000 USDC of paper money.
+
+## Strategy
+
+BTC on this pool drifts in multi-hour trends while 1-minute noise is only a
+few basis points — but a full-size round trip costs roughly 30–40 bps in
+fees, slippage and pool impact. So the bot trades rarely, and only when a
+trend is confirmed two ways at once:
+
+- **Trend alignment:** fast EMA (16 bars) above slow EMA (80 bars).
+- **Fresh 2-hour high:** the latest close at or above the highest close of
+  the last 120 bars.
+
+When both agree it buys with all of its cash at once — one trade, one impact
+bill, instead of pyramiding in slices that each pay the round-trip cost.
+It holds until the trend breaks and then sells everything:
+
+- exit on the EMA cross back (fast EMA below slow EMA);
+- a trailing stop 350 bps below the highest close since entry;
+- a hard stop 200 bps below the position's average cost (fees included).
+
+After an exit it waits 60 bars before it may enter again, so a choppy
+sideways stretch cannot make it buy and sell over and over.
+
+All arithmetic is integer-only, so two runs on the same bars produce the
+same orders byte for byte. No clock, no environment, no network, no files
+outside this repository. Standard library only, plus the vendored kit shim
+in `vendor/`.
+
+## Files
+
+- `main.py` — the bot (entrypoint, Python 3.13, stdlib only).
+- `vendor/makefun_bars.py` — the kit's protocol shim, copied byte for byte.
+- `.makefun/owner.json` — claim file naming the competition wallet.
+
+## Local dev grade
+
+Dev window (1,440 one-minute bars, from the kit):
+
+| | net PnL | max drawdown | trades |
+|---|---|---|---|
+| Full window | **+$27.84** | 1.10% | 6 |
+| First half (tuning) | +$22.52 | — | — |
+| Second half (validation) | +$3.02 | — | — |
+
+Buy-and-hold on the same window makes +$25.26 with a 1.94% drawdown. The
+bot beats it while risking less, and stays positive on both halves of the
+window — the second half is nearly flat (+0.12%), where the bot mostly
+stays in cash instead of churning.
+
+Grade it yourself with the kit:
+
+```sh
+node <kit>/cli/makefun.mjs grade-local --kit <kit> --bot . --driver process
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
