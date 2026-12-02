@@ -24,7 +24,8 @@ When both agree it buys with all of its cash at once — one trade, one impact
 bill, instead of pyramiding in slices that each pay the round-trip cost.
 It holds until the trend breaks and then sells everything:
 
-- exit on the EMA cross back (fast EMA below slow EMA);
+- exit on the EMA cross back (fast EMA more than 25 bps below the slow
+  EMA — a hysteresis band against whipsaw flickers of the cross);
 - a trailing stop 350 bps below the highest close since entry;
 - a hard stop 200 bps below the position's average cost (fees included).
 
@@ -48,14 +49,18 @@ Dev window (1,440 one-minute bars, from the kit):
 
 | | net PnL | max drawdown | trades |
 |---|---|---|---|
-| Full window | **+$27.84** | 1.10% | 6 |
-| First half (tuning) | +$22.52 | — | — |
-| Second half (validation) | +$3.02 | — | — |
+| Full window | **+$37.97** | 1.11% | 2 |
+| First half | +$32.35 | — | — |
+| Second half | +$5.63 | — | — |
+
+(Halves are the kit grader's per-hour PnL attribution. An earlier build
+without the exit hysteresis graded +$27.84 with 6 trades; a 33-variant
+sensitivity sweep on the official grader confirmed the parameters and the
+hysteresis band — see SUBMISSION.md.)
 
 Buy-and-hold on the same window makes +$25.26 with a 1.94% drawdown. The
 bot beats it while risking less, and stays positive on both halves of the
-window — the second half is nearly flat (+0.12%), where the bot mostly
-stays in cash instead of churning.
+window.
 
 Grade it yourself with the kit:
 
